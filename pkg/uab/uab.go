@@ -210,13 +210,14 @@ func (u *UAB) SignSize() uint64 {
 }
 
 func (u *UAB) AppInfo() (types.LayerInfo, error) {
-	for i := range u.metadata.Layers {
-		if u.metadata.Layers[i].Info.Kind == "app" {
-			return u.metadata.Layers[i].Info, nil
-		}
+	if len(u.metadata.Layers) != 1 {
+		return types.LayerInfo{}, fmt.Errorf(
+			"couldn't find app layer and runtime-only UAB contains %d layers, expected 1",
+			len(u.metadata.Layers),
+		)
 	}
 
-	return types.LayerInfo{}, errors.New("couldn't find app layer in layers")
+	return u.metadata.Layers[0].Info, nil
 }
 
 func (u *UAB) AppLayerPath() (string, error) {
